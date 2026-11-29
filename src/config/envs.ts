@@ -19,6 +19,15 @@ interface RawEnvironment {
   DB_SCHEMA: string;
   DB_SYNCHRONIZE: boolean;
   DB_LOGGING: boolean;
+  FRONTEND_URL: string;
+  SOLANA_PAYMENTS_ENABLED: boolean;
+  SOLANA_RPC_URL: string;
+  SOLANA_TREASURY_ADDRESS?: string;
+  SOLANA_TEST_LAMPORTS_PER_BOB: string;
+  SOLANA_TREASURY_KEYPAIR_PATH?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_REDIRECT_URI?: string;
 }
 
 const schema = Joi.object<RawEnvironment>({
@@ -39,6 +48,25 @@ const schema = Joi.object<RawEnvironment>({
   DB_SCHEMA: Joi.string().trim().default('public'),
   DB_SYNCHRONIZE: Joi.boolean().truthy('true').falsy('false').default(false),
   DB_LOGGING: Joi.boolean().truthy('true').falsy('false').default(false),
+  FRONTEND_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .default('http://localhost:3001'),
+  SOLANA_PAYMENTS_ENABLED: Joi.boolean().default(false),
+  SOLANA_RPC_URL: Joi.string()
+    .trim()
+    .allow('')
+    .default('http://127.0.0.1:8899'),
+  SOLANA_TREASURY_ADDRESS: Joi.string().trim().empty(''),
+  SOLANA_TEST_LAMPORTS_PER_BOB: Joi.string()
+    .trim()
+    .allow('')
+    .default('1000000'),
+  SOLANA_TREASURY_KEYPAIR_PATH: Joi.string().trim().empty(''),
+  GOOGLE_CLIENT_ID: Joi.string().trim().empty(''),
+  GOOGLE_CLIENT_SECRET: Joi.string().trim().empty(''),
+  GOOGLE_REDIRECT_URI: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .empty(''),
 }).unknown(true);
 
 const result = schema.validate(process.env, {
@@ -64,6 +92,19 @@ export const env = Object.freeze({
   apiPrefix: values.API_PREFIX.replace(/^\/|\/$/g, ''),
   corsOrigins: toList(values.CORS_ORIGINS),
   swaggerEnabled: values.SWAGGER_ENABLED,
+  frontendOrigin: new URL(values.FRONTEND_URL).origin,
+  solanaPayments: Object.freeze({
+    enabled: values.SOLANA_PAYMENTS_ENABLED && values.NODE_ENV !== 'production',
+    rpcUrl: values.SOLANA_RPC_URL,
+    treasuryAddress: values.SOLANA_TREASURY_ADDRESS,
+    lamportsPerBob: values.SOLANA_TEST_LAMPORTS_PER_BOB,
+    treasuryKeypairPath: values.SOLANA_TREASURY_KEYPAIR_PATH,
+  }),
+  google: Object.freeze({
+    clientId: values.GOOGLE_CLIENT_ID,
+    clientSecret: values.GOOGLE_CLIENT_SECRET,
+    redirectUri: values.GOOGLE_REDIRECT_URI,
+  }),
   database: Object.freeze({
     enabled: values.DATABASE_ENABLED,
     host: values.DB_HOST,

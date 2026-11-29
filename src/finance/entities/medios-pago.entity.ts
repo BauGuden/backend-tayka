@@ -3,7 +3,7 @@ import { Entity, PrimaryColumn, Column } from 'typeorm';
 /**
  * Contrato: catalogo SQL proporcionado; pendiente de cotejo con la BD (autenticacion rechazada).
  * Sin sincronizacion de esquema. Restricciones e indices administrados por PostgreSQL.
- * tipo_medio: CHECK(tipo_medio IN ('transferencia_bancaria','qr','token_stellar','prueba_manual'))
+ * tipo_medio: CHECK(tipo_medio IN ('transferencia_bancaria','qr','token_stellar','prueba_manual','solana_localnet'))
  * ambiente: CHECK(ambiente IN ('prueba','produccion'))
  * PK UUID: se conserva DEFAULT gen_random_uuid() explicito; PostgreSQL genera el valor.
  */

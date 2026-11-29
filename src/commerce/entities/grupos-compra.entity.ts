@@ -101,6 +101,9 @@ export class GrupoCompra {
   })
   actualizadoEn!: Date;
 
+  @Column({ type: 'boolean', default: false })
+  solanaLocalnet!: boolean;
+
   @ManyToOne(() => Oferta, { nullable: false })
   @JoinColumn({ name: 'oferta_id', referencedColumnName: 'id' })
   oferta!: Relation<Oferta>;

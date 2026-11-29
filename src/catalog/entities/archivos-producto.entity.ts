@@ -33,6 +33,18 @@ export class ArchivoProducto {
   @Column({ name: 'url_archivo', type: 'text' })
   urlArchivo!: string;
 
+  @Column({ name: 'contenido', type: 'bytea', nullable: true, select: false })
+  contenido!: Buffer | null;
+
+  @Column({
+    name: 'tipo_mime',
+    type: 'varchar',
+    length: 24,
+    nullable: true,
+    select: false,
+  })
+  tipoMime!: string | null;
+
   @Column({
     name: 'texto_alternativo',
     type: 'varchar',
