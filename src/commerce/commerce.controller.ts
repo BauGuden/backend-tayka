@@ -69,7 +69,7 @@ export class CommerceController {
   @ApiLecturaPublica(
     OfertaPublicoDto,
     'Listar ofertas vigentes',
-    'Incluye ofertas activas dentro de su vigencia, para proveedores verificados y variantes y productos visibles. El filtro por ciudad requiere un destino habilitado. Orden por UUID.',
+    'Incluye ofertas activas dentro de su vigencia, de proveedores registrados o verificados y con variantes y productos visibles. El filtro por ciudad requiere un destino habilitado. Orden por UUID.',
     { list: true },
   )
   ofertas(@Query() q: OfertaQuery) {

@@ -90,10 +90,10 @@ export class ParticipationService {
         });
         if (!offer || offer.codigoMoneda !== group.codigoMoneda)
           throw new ConflictException('La oferta ya no está disponible.');
-        if (
-          ['pieza', 'caja', 'paquete'].includes(offer.variante.unidad) &&
-          /\.[0-9]*[1-9]/.test(input.cantidad)
-        ) {
+        const wholeUnits = ['pieza', 'caja', 'paquete'].includes(
+          offer.variante.unidad,
+        );
+        if (wholeUnits && /\.[0-9]*[1-9]/.test(input.cantidad)) {
           throw new BadRequestException(
             'Esta oferta requiere una cantidad entera.',
           );
@@ -110,9 +110,16 @@ export class ParticipationService {
 
         if (offer.cantidadMaxima !== null) {
           const [capacity] = await tx.query<{ cabe: boolean }[]>(
-            `SELECT COALESCE(SUM(cantidad), 0) + $2::numeric <= $3::numeric AS cabe
+            `SELECT COALESCE(SUM(cantidad), 0) + $2::numeric
+              + GREATEST($4::bigint - COUNT(*) - 1, 0) * $5::numeric <= $3::numeric AS cabe
           FROM commerce.participantes_grupo WHERE grupo_id = $1 AND estado = 'activo'`,
-            [groupId, input.cantidad, offer.cantidadMaxima],
+            [
+              groupId,
+              input.cantidad,
+              offer.cantidadMaxima,
+              group.minimoCompradoresFijado,
+              wholeUnits ? '1' : '0.001',
+            ],
           );
           if (!capacity?.cabe)
             throw new ConflictException(

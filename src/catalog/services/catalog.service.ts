@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { IsNull } from 'typeorm';
+import { In, IsNull } from 'typeorm';
 import {
   ArchivoProducto,
   Categoria,
@@ -19,7 +19,7 @@ export const productoPublico = () => ({
   eliminadoEn: IsNull(),
 });
 export const proveedorPublico = () => ({
-  estado: 'verificado',
+  estado: In(['registrado', 'verificado']),
   eliminadoEn: IsNull(),
 });
 const CATEGORIA = [

@@ -30,7 +30,8 @@ const ed25519Prefix = Buffer.from('302a300506032b6570032100', 'hex');
 
 export function safeReturn(value: string | undefined): string {
   return typeof value === 'string' &&
-    /^\/(compras-colectivas|salas)\/[0-9a-f-]{36}$/i.test(value)
+    (value === '/tienda' ||
+      /^\/(compras-colectivas|salas)\/[0-9a-f-]{36}$/i.test(value))
     ? value
     : trackingPage;
 }

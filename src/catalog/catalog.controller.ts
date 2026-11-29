@@ -118,7 +118,7 @@ export class CatalogController {
   @ApiLecturaPublica(
     ProveedorPublicoDto,
     'Listar proveedores',
-    'Incluye proveedores verificados y no eliminados. Orden por UUID.',
+    'Incluye proveedores registrados o verificados y no eliminados. Orden por UUID.',
     { list: true },
   )
   proveedores(@Query() q: PageQuery) {
@@ -129,7 +129,7 @@ export class CatalogController {
   @ApiLecturaPublica(
     ProveedorPublicoDto,
     'Consultar un proveedor',
-    'Solo proveedores verificados y no eliminados.',
+    'Incluye proveedores registrados o verificados y no eliminados.',
     { idDescription: 'UUID del proveedor.' },
   )
   proveedor(@Param('id', ParseUUIDPipe) id: string) {
