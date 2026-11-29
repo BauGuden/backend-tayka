@@ -20,6 +20,14 @@ export class Usuario {
   @Column({ name: 'correo_electronico', type: 'varchar', length: 254 })
   correoElectronico!: string;
 
+  @Column({
+    name: 'google_subject',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  googleSubject!: string | null;
+
   @Column({ name: 'telefono', type: 'varchar', length: 30, nullable: true })
   telefono!: string | null;
 

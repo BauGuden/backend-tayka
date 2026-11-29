@@ -36,6 +36,7 @@ export function configureHttpApp(
         .setTitle('TAYKA API')
         .setDescription('Consultas públicas de TAYKA y sus contratos HTTP.')
         .setVersion('1.0')
+        .addCookieAuth('tayka_sesion', undefined, 'tayka_sesion')
         .build(),
     );
     SwaggerModule.setup('api/v1/docs', app, document);

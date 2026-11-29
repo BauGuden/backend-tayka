@@ -80,10 +80,18 @@ export class CommerceService {
       ciudadId,
       varianteId,
       proveedorId,
-    }: { ciudadId?: string; varianteId?: string; proveedorId?: string },
+      productoId,
+    }: {
+      ciudadId?: string;
+      varianteId?: string;
+      proveedorId?: string;
+      productoId?: string;
+    },
   ) {
+    const visibility = ofertaPublica(new Date());
     const where = {
-      ...ofertaPublica(new Date()),
+      ...visibility,
+      variante: { ...visibility.variante, ...(productoId && { productoId }) },
       ...(varianteId && { varianteId }),
       ...(proveedorId && { proveedorId }),
     };
@@ -150,12 +158,15 @@ export class CommerceService {
     );
   }
 
-  grupos(page: PageQuery) {
+  grupos(page: PageQuery, ofertaId?: string) {
     return this.reads.list(
       GrupoCompra,
       GRUPO,
       page,
-      gruposPublicos(new Date()),
+      gruposPublicos(new Date()).map((group) => ({
+        ...group,
+        ...(ofertaId && { ofertaId }),
+      })),
     );
   }
 

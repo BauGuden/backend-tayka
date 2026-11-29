@@ -7,14 +7,16 @@
 | `1795836889405-CreateTaykaSchemas.ts` | Crea los 10 esquemas. Su reversión conserva los esquemas. |
 | `1795837747558-CreateIndependentTaykaTables.ts` | Crea las primeras 16 tablas con 7 claves foráneas. Se conserva como estaba. |
 | `1795838346286-CreateRemainingTaykaTables.ts` | Crea las 48 tablas restantes dentro de una transacción. Primero crea tablas con PK, UNIQUE y CHECK, luego 119 FK y finalmente cinco índices únicos parciales sobre columnas. Prepara `public.typeorm_metadata` solo si hace falta para las dos columnas STORED. Su reversión se detiene antes de borrar datos. |
+| `1795838940000-AddGoogleIdentityAndWalletChallenges.ts` | Vincula el identificador de Google a usuarios existentes, garantiza la unicidad del correo vigente, crea desafíos temporales por sesión y registra la red Solana Devnet. |
+| `1795839000000-EnableStorePublishing.ts` | Agrega el estado de tienda registrada y el almacenamiento acotado de fotos en la tabla de archivos de producto. |
 | `tayka-baseline.ts` | Inventario declarativo de 64 tablas, 573 columnas, seis PK compuestas, 126 FK, 36 UNIQUE, 99 CHECK, cinco índices parciales representables y dos columnas STORED. Conserva `commerce.reservas_inventario` en el esquema de su entidad. |
 | `inspect-tayka.ts` | Inspección de solo lectura de esquemas, tablas, historial y diferencias. |
 | `tayka-table-comparison.ts`, `tayka-expression-comparison.ts`, `tayka-known-schemas.ts` | Comparación estructural y detección de tablas potencialmente heredadas en esquemas conocidos. |
 | `independent-tayka-tables.spec.ts`, `remaining-tayka-tables.spec.ts` | Cobertura de metadatos, generación en memoria, detección de diferencias y protección de tablas existentes. |
 
-## Restricción pendiente
+## Unicidad del correo
 
-El índice único parcial `identity.usuarios.unico_usuario_correo_vigente` usa la clave de expresión `lower(correo_electronico)` y el predicado `eliminado_en IS NULL`. TypeORM 0.3.31 acepta el predicado en `TableIndex`, pero solo admite nombres de columnas como claves. La migración crea `identity.usuarios` con sus demás restricciones, incluido el índice parcial de teléfono. **La unicidad del correo vigente sin distinguir mayúsculas queda pendiente.** No habilitar altas ni cambios de correo en un entorno que dependa de esa garantía hasta disponer del índice exacto.
+La migración de Google crea el índice único parcial `unico_usuario_correo_vigente` con `lower(correo_electronico)` y `eliminado_en IS NULL`. PostgreSQL rechaza la migración si la base ya contiene dos cuentas vigentes con el mismo correo. La inspección histórica de la línea base compara las primeras 64 tablas y puede informar las columnas nuevas como diferencias.
 
 ## Base existente
 
