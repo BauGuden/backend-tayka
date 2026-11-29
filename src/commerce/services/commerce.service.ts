@@ -11,12 +11,9 @@ import {
   selectFields,
   pickFields,
 } from '../../geography/services/read-model.service';
-import {
-  DestinoOferta,
-  GrupoCompra,
-  Oferta,
-  ParticipanteGrupo,
-} from '../entities';
+import { DestinoOferta, GrupoCompra, Oferta } from '../entities';
+
+import { groupPaymentProgress } from './group-payment';
 
 const OFERTA = [
   'id',
@@ -48,6 +45,13 @@ const GRUPO = [
   'plazoPago',
 ] as const;
 const BATCH_SIZE = 100;
+
+function visibleGroupById(id: string) {
+  return [
+    ...gruposPublicos(new Date()).map((where) => ({ ...where, id })),
+    { id, solanaLocalnet: true },
+  ];
+}
 
 export function ofertaPublica(now: Date) {
   return {
@@ -171,58 +175,25 @@ export class CommerceService {
   }
 
   grupo(id: string) {
-    return this.reads.detail(
-      GrupoCompra,
-      GRUPO,
-      gruposPublicos(new Date()).map((where) => ({ ...where, id })),
-    );
+    return this.reads.detail(GrupoCompra, GRUPO, visibleGroupById(id));
   }
 
   progreso(id: string) {
     return this.database.read(GrupoCompra, (repository) =>
       repository.manager.transaction('REPEATABLE READ', async (manager) => {
-        const group = await manager.getRepository(GrupoCompra).findOne({
-          select: {
-            id: true,
-            cantidadMinimaFijada: true,
-            minimoCompradoresFijado: true,
-          },
-          where: gruposPublicos(new Date()).map((where) => ({ ...where, id })),
-        });
+        const group = await manager.findOneBy(
+          GrupoCompra,
+          visibleGroupById(id),
+        );
         if (!group) throw new NotFoundException('Recurso no encontrado');
 
-        const participantes = manager.getRepository(ParticipanteGrupo);
-        let lastId: string | undefined;
-        let mil = 0n;
-        let compradores = 0n;
-        while (true) {
-          const batch = await participantes.find({
-            select: { id: true, cantidad: true },
-            where: {
-              grupoId: id,
-              estado: 'activo',
-              ...(lastId && { id: MoreThan(lastId) }),
-            },
-            order: { id: 'ASC' },
-            take: BATCH_SIZE,
-          });
-          for (const { cantidad } of batch) {
-            const [whole, fraction = ''] = cantidad.split('.');
-            mil += BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0'));
-            compradores += 1n; // The group/user UNIQUE guarantees one row per buyer.
-          }
-          if (batch.length < BATCH_SIZE) break;
-          lastId = batch[batch.length - 1].id;
-        }
+        const progress = await groupPaymentProgress(manager, group);
         return {
+          ...progress,
           grupoId: id,
+          estado: group.estado,
           cantidadMinima: group.cantidadMinimaFijada,
           minimoCompradores: group.minimoCompradoresFijado,
-          cantidad:
-            (mil / 1000n).toString() +
-            '.' +
-            (mil % 1000n).toString().padStart(3, '0'),
-          compradores: compradores.toString(),
         };
       }),
     );

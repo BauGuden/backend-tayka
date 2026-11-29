@@ -15,6 +15,10 @@ import {
   ParticipanteGrupo,
 } from '../entities';
 import { ofertaPublica } from './commerce.service';
+import { env } from '../../config';
+import { openPaymentPhase } from './group-payment';
+
+import { SolanaPurchaseService } from './solana-purchase.service';
 
 const fields = [
   'id',
@@ -31,7 +35,10 @@ const fields = [
 
 @Injectable()
 export class ParticipationService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly payments: SolanaPurchaseService,
+  ) {}
 
   async register(groupId: string, userId: string, input: ParticipationDto) {
     await this.database.read(GrupoCompra, ({ manager }) =>
@@ -129,6 +136,7 @@ export class ParticipationService {
         await tx.insert(ParticipanteGrupo, {
           grupoId: groupId,
           usuarioId: userId,
+          billeteraId: wallet.id,
           cantidad: input.cantidad,
           precioUnitarioFijado: group.precioFijado,
           cargoEnvio: destination.costoEnvioEstimado,
@@ -136,6 +144,7 @@ export class ParticipationService {
           ciudadDestinoId: destination.ciudadId,
           versionCondicionesAceptadaId: group.versionOfertaId,
         });
+        if (env.solanaPayments.enabled) await openPaymentPhase(tx, group, now);
       }),
     );
     return this.list(userId, groupId).then(([record]) => record);
@@ -158,12 +167,17 @@ export class ParticipationService {
         order: { adheridoEn: 'DESC', id: 'DESC' },
         take: groupId ? 1 : 100,
       });
+      const payments = await this.payments.views(
+        repository.manager,
+        records.map(({ id }) => id),
+      );
       return records.map((record) => ({
         ...record,
         titulo: record.grupo.oferta.titulo,
         codigoGrupo: record.grupo.codigoGrupo,
         moneda: record.grupo.codigoMoneda,
         estadoGrupo: record.grupo.estado,
+        pago: payments.get(record.id),
         grupo: undefined,
       }));
     });

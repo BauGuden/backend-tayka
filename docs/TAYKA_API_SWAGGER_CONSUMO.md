@@ -23,12 +23,12 @@ $producto = '550e8400-e29b-41d4-a716-446655440000'
 Invoke-RestMethod "$api/community/resenas?productoId=$producto"
 ```
 
-| Estado | Cómo interpretarlo |
-|---:|---|
-| 200 | Consulta correcta. Un listado vacío devuelve `[]`. |
-| 400 | UUID, paginación o filtro inválido. `message` puede ser texto o arreglo de mensajes. |
-| 404 | El recurso solicitado no existe o queda fuera de la visibilidad pública. |
-| 500 | Error interno del servicio. El contrato no incluye detalles de PostgreSQL. |
-| 503 | PostgreSQL no está disponible, la conexión está desactivada o falta una parte del esquema. |
+| Estado | Cómo interpretarlo                                                                         |
+| -----: | ------------------------------------------------------------------------------------------ |
+|    200 | Consulta correcta. Un listado vacío devuelve `[]`.                                         |
+|    400 | UUID, paginación o filtro inválido. `message` puede ser texto o arreglo de mensajes.       |
+|    404 | El recurso solicitado no existe o queda fuera de la visibilidad pública.                   |
+|    500 | Error interno del servicio. El contrato no incluye detalles de PostgreSQL.                 |
+|    503 | PostgreSQL no está disponible, la conexión está desactivada o falta una parte del esquema. |
 
 Las consultas publicadas admiten acceso anónimo. Los recursos privados y las escrituras requieren infraestructura de autenticación y autorización antes de publicarse. Las operaciones de participación expuestas en Commerce son agregados y omiten identidades individuales.

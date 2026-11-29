@@ -47,7 +47,10 @@ export class IdentityController {
     summary: 'Disponibilidad del registro y el acceso con Google',
   })
   availability() {
-    return { google: this.access.googleAvailable, pago: false };
+    return {
+      google: this.access.googleAvailable,
+      pago: env.solanaPayments.enabled,
+    };
   }
 
   @Get('google')
