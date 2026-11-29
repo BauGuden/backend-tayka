@@ -33,11 +33,31 @@ class OfertaQuery extends PageQuery {
   @ApiPropertyOptional({
     type: String,
     format: 'uuid',
+    description: 'Filtra por UUID de producto.',
+  })
+  @IsOptional()
+  @IsUUID()
+  productoId?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
     description: 'Filtra por UUID de proveedor.',
   })
   @IsOptional()
   @IsUUID()
   proveedorId?: string;
+}
+
+class GrupoQuery extends PageQuery {
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    description: 'Filtra por UUID de oferta.',
+  })
+  @IsOptional()
+  @IsUUID()
+  ofertaId?: string;
 }
 
 @ApiTags('commerce')
@@ -85,8 +105,8 @@ export class CommerceController {
     'Incluye grupos abiertos o con pago abierto dentro de su plazo y cuya oferta siga visible. Orden por UUID.',
     { list: true },
   )
-  grupos(@Query() q: PageQuery) {
-    return this.service.grupos(q);
+  grupos(@Query() q: GrupoQuery) {
+    return this.service.grupos(q, q.ofertaId);
   }
 
   @Get('grupos/:id')
