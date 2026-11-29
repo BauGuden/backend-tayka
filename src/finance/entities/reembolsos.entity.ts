@@ -60,6 +60,9 @@ export class Reembolso {
   @Column({ name: 'notas', type: 'text', nullable: true })
   notas!: string | null;
 
+  @Column({ type: 'boolean', default: false })
+  solanaLocalnet!: boolean;
+
   @ManyToOne(() => ObligacionPago, { nullable: false })
   @JoinColumn({ name: 'obligacion_pago_id', referencedColumnName: 'id' })
   obligacionPago!: Relation<ObligacionPago>;

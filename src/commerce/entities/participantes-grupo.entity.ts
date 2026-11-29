@@ -118,6 +118,9 @@ export class ParticipanteGrupo {
   })
   actualizadoEn!: Date;
 
+  @Column({ type: 'uuid', nullable: true })
+  billeteraId!: string | null;
+
   @ManyToOne(() => GrupoCompra, { nullable: false })
   @JoinColumn({ name: 'grupo_id', referencedColumnName: 'id' })
   grupo!: Relation<GrupoCompra>;

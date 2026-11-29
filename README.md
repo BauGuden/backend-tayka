@@ -31,3 +31,6 @@ $ pnpm run test:e2e
 # test coverage
 $ pnpm run test:cov
 ```
+## Pagos en Solana Localnet
+
+Consulta la [configuración, prueba reproducible y evidencia](docs/TAYKA_PAGOS_SOLANA_LOCALNET.md).

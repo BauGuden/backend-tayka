@@ -326,6 +326,21 @@ export class ProgresoGrupoPublicoDto {
     description: 'Total de compradores activos como entero textual.',
   })
   compradores!: string;
+
+  @ApiProperty({ type: String, example: '8.000' })
+  cantidadPagada!: string;
+
+  @ApiProperty({ type: String, example: '2' })
+  compradoresPagados!: string;
+
+  @ApiProperty()
+  minimosReservados!: boolean;
+
+  @ApiProperty()
+  minimosPagados!: boolean;
+
+  @ApiProperty({ example: 'pago_abierto' })
+  estado!: string;
 }
 
 export class ComentarioPublicoDto {

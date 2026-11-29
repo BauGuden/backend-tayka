@@ -63,3 +63,7 @@ Estas operaciones no figuran como rutas en Swagger. Las funciones de sesión, ro
 | operations | Auditoría | No requerido como API REST | Servicio interno. Se probó el rollback con la operación auditada en PostgreSQL. |
 | operations | Idempotencia, outbox y webhooks | Bloqueado por dependencia | Contratos de consumidor y proveedor, firma verificable, reintentos y deduplicación. |
 | operations | CRUD público de tablas internas | No requerido | Los datos se gestionan mediante servicios y procesos internos. |
+
+## Compras colectivas con Solana Localnet
+
+Swagger incluye la consulta del pago privado y las operaciones `preparar`, `enviar` y `conciliar` en `/commerce/grupos/{id}/mi-pago`. La conciliación incluye el cierre por mínimos pagados y los reembolsos de lotes vencidos. Ver [contrato, operación y verificación en Localnet](TAYKA_PAGOS_SOLANA_LOCALNET.md).
